@@ -10,7 +10,7 @@ interface Props {
   className?: string
 }
 
-/** Horizontally scrolls overflowing meet/event titles so the full name can be read. */
+/** Horizontally scrolls overflowing titles/locations so the full text can be read. */
 export function ScrollableName({ text, className = '' }: Props) {
   const outerRef = useRef<HTMLSpanElement>(null)
   const innerRef = useRef<HTMLSpanElement>(null)

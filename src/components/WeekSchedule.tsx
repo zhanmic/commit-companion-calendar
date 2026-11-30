@@ -259,7 +259,10 @@ export function WeekSchedule({
                             />
                           )}
                           {loc ? (
-                            <span className="day-session__loc">{loc}</span>
+                            <ScrollableName
+                              text={loc}
+                              className="day-session__loc"
+                            />
                           ) : null}
                           <span className="day-session__time">{time}</span>
                         </>
