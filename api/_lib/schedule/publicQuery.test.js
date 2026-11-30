@@ -60,6 +60,8 @@ describe('resolveGroup', () => {
     assert.equal(resolveGroup(donner, 'developmental').group.id, 'Developmental')
     assert.equal(resolveGroup(donner, 'pre-team').group.id, 'Pre Team')
     assert.equal(resolveGroup(donner, 'd group').group.id, 'Developmental')
+    assert.equal(resolveGroup(donner, 'distance').group.id, 'Distance')
+    assert.equal(resolveGroup(donner, 'distance group').group.id, 'Distance')
     assert.equal(resolveGroup(delmar, 'developmental').group.id, 'DEVO')
   })
 
@@ -479,12 +481,27 @@ describe('Donner practice parser', () => {
       parsePractice('PreTeam', donner.practiceNameFormat).subTeams,
       ['Pre Team'],
     )
+    assert.deepEqual(
+      parsePractice('Distance', donner.practiceNameFormat).subTeams,
+      ['Distance'],
+    )
+    assert.deepEqual(
+      parsePractice('Distance Group', donner.practiceNameFormat).subTeams,
+      ['Distance'],
+    )
   })
 
   it('shows all-group cancellations on every training group', () => {
     assert.deepEqual(
       parsePractice('NO PRACTICE', donner.practiceNameFormat).subTeams,
-      ['Pre Team', 'Novice', 'Developmental', 'Age Group', 'Senior'],
+      [
+        'Pre Team',
+        'Novice',
+        'Developmental',
+        'Age Group',
+        'Senior',
+        'Distance',
+      ],
     )
     assert.deepEqual(
       parsePractice('Team Tryouts', donner.practiceNameFormat).subTeams,

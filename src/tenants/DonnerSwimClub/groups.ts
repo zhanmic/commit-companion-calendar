@@ -1,8 +1,9 @@
 import type { TenantGroup } from '../types'
 
 /**
- * Groups published on donnerswimclub.com (Pre Team through Senior).
+ * Groups published on donnerswimclub.com (Pre Team through Senior + Distance).
  * "D Group" in Commit titles is Developmental.
+ * Commit titles "Distance" / "Distance Group" map to Distance.
  * Colors reuse the shared palette so chips stay distinct.
  */
 export const DONNER_GROUPS: TenantGroup[] = [
@@ -29,6 +30,12 @@ export const DONNER_GROUPS: TenantGroup[] = [
     id: 'Senior',
     label: 'Senior',
     color: 'var(--team-sr-jr)',
+    alwaysShow: true,
+  },
+  {
+    id: 'Distance',
+    label: 'Distance',
+    color: 'var(--team-donner-distance)',
     alwaysShow: true,
   },
   { id: 'Other', label: 'Other', color: 'var(--team-other)' },
@@ -65,6 +72,7 @@ export function parseDonnerSubTeams(name: string): string[] {
   }
   if (/\bage\s*-?\s*groups?\b/.test(scan)) found.add('Age Group')
   if (/\bseniors?\b/.test(scan)) found.add('Senior')
+  if (/\bdistance(?:\s*-?\s*groups?)?\b/.test(scan)) found.add('Distance')
 
   if (found.size === 0) return ['Other']
   return DONNER_NAMED_GROUP_IDS.filter((id) => found.has(id))
