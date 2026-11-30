@@ -26,8 +26,8 @@
   --team-devo: #e11d48;
   --team-sr-jr: #7c3aed;
   --team-other: #64748b;
-  /* Donner Distance — teal, clear of Age Group sky / Senior violet */
-  --team-donner-distance: #0e7490;
+  /* Donner Distance — lime, away from Age Group sky and brand cyan */
+  --team-donner-distance: #4d7c0f;
   /* Vortex extras — spaced away from Peak blue / Storm violet / Meet gold */
   --team-vortex-prep: #6366f1;
   --team-vortex-cyclone: #ea580c;
@@ -75,7 +75,7 @@ html.dark {
   --team-devo: #fb7185;
   --team-sr-jr: #a78bfa;
   --team-other: #94a3b8;
-  --team-donner-distance: #22d3ee;
+  --team-donner-distance: #a3e635;
   --team-vortex-prep: #a5b4fc;
   --team-vortex-cyclone: #fb923c;
   --team-vortex-hail: #2dd4bf;
