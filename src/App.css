@@ -2319,7 +2319,8 @@ button.month-day__num:focus-visible {
   white-space: nowrap;
 }
 
-.scroll-name.day-session__name {
+.scroll-name.day-session__name,
+.scroll-name.day-session__loc {
   text-overflow: clip;
 }
 
