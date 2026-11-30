@@ -35,6 +35,9 @@ const GROUP_ALIASES = {
   agegroups: 'Age Group',
   /** Donner titles abbreviate Developmental as "D Group". */
   dgroup: 'Developmental',
+  /** Donner Distance practices may be titled "Distance Group". */
+  distancegroup: 'Distance',
+  distancegroups: 'Distance',
 }
 
 export function foldGroupKey(value) {

@@ -84,7 +84,7 @@ All four Delmar groups in one ask:
 
 Vortex: `team=2` (or `VortexSwimClub`, `Vortex`, `VSC`) and a Vortex group such as `Peak`.
 
-Donner: `team=3` (or `DonnerSwimClub`, `Donner`, `DSC`) and a Donner group such as `Senior`.
+Donner: `team=3` (or `DonnerSwimClub`, `Donner`, `DSC`) and a Donner group such as `Senior` or `Distance`.
 
 ## Meets and team events
 

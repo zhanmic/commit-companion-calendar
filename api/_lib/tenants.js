@@ -115,6 +115,7 @@ export const TENANTS = [
       { id: 'Developmental', label: 'Developmental' },
       { id: 'Age Group', label: 'Age Group' },
       { id: 'Senior', label: 'Senior' },
+      { id: 'Distance', label: 'Distance' },
       { id: 'Other', label: 'Other' },
     ],
     defaultGroups: [
@@ -123,6 +124,7 @@ export const TENANTS = [
       'Developmental',
       'Age Group',
       'Senior',
+      'Distance',
     ],
     icsFilenamePrefix: 'donner-swim-club',
     practiceNameFormat: {

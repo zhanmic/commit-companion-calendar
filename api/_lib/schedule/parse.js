@@ -207,6 +207,7 @@ const DONNER_NAMED_GROUP_IDS = [
   'Developmental',
   'Age Group',
   'Senior',
+  'Distance',
 ]
 
 const DONNER_ALL_GROUPS =
@@ -232,6 +233,7 @@ export function parseDonnerSubTeams(name) {
   }
   if (/\bage\s*-?\s*groups?\b/.test(scan)) found.add('Age Group')
   if (/\bseniors?\b/.test(scan)) found.add('Senior')
+  if (/\bdistance(?:\s*-?\s*groups?)?\b/.test(scan)) found.add('Distance')
 
   if (found.size === 0) return ['Other']
   return DONNER_NAMED_GROUP_IDS.filter((id) => found.has(id))
