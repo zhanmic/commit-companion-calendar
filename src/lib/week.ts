@@ -253,12 +253,6 @@ export function shiftWeek(anchor: Date, deltaWeeks: number) {
 /** Query key for shareable week links, e.g. `/1?week=2026-07-19`. */
 export const WEEK_QUERY_PARAM = 'week'
 
-/**
- * Demo week shown from the landing “See a live schedule” CTA
- * (Sunday 19 Jul 2026 — a full practice week).
- */
-export const DEMO_WEEK_ISO = '2026-07-19'
-
 function pad2(n: number): string {
   return String(n).padStart(2, '0')
 }
@@ -320,7 +314,7 @@ export function pathWithWeek(pathname: string, weekIso: string | null): string {
   return `${path}?${WEEK_QUERY_PARAM}=${weekIso}`
 }
 
-/** Landing / outreach demo calendar path for a tenant. */
+/** Landing “See a live schedule” path — current week (no `?week=`). */
 export function demoSchedulePath(tenantPath: string): string {
-  return pathWithWeek(tenantPath, DEMO_WEEK_ISO)
+  return pathWithWeek(tenantPath, null)
 }
