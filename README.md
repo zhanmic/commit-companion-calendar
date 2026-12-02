@@ -59,7 +59,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173/1](http://localhost:5173/1) for the current week, or [http://localhost:5173/1?week=2026-07-19](http://localhost:5173/1?week=2026-07-19) for a specific week. The landing **See a live schedule** button uses that demo week.
+Open [http://localhost:5173/1](http://localhost:5173/1) for the current week, or [http://localhost:5173/1?week=2026-07-19](http://localhost:5173/1?week=2026-07-19) for a specific week. The landing **See a live schedule** button opens the current week (no `?week=`).
 
 To compare a week against the team's own Commit calendar, print the expanded
 week in the team timezone:
