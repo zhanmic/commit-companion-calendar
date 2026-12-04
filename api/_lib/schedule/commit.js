@@ -19,3 +19,13 @@ export function fetchScheduleData(superTeamId, includeMeets = false) {
     `/website-data-2b?superTeamId=${encodeURIComponent(superTeamId)}&includeMeets=${includeMeets ? 'true' : 'false'}`,
   )
 }
+
+/**
+ * Structured weekly practice slots + dated overrides used by official
+ * Commit team calendars (alongside website-data-2b events).
+ */
+export function fetchPracticeSchedule(superTeamId) {
+  return getJson(
+    `/website-practice-schedule?superTeamId=${encodeURIComponent(superTeamId)}`,
+  )
+}

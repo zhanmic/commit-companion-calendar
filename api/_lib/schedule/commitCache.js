@@ -6,6 +6,7 @@
  * coaches, and meet registration metadata stay out of Redis.
  */
 import { isRedisConfigured, redisCommand } from '../redis.js'
+import { slimPracticeSchedule } from './practiceSchedule.js'
 import { fetchCommitBundle } from './publicQuery.js'
 
 const CACHE_TTL_SEC = 300
@@ -58,11 +59,12 @@ export function slimSchedule(schedule) {
   return {
     events: (schedule?.events ?? []).map(slimEvent),
     meets: (schedule?.meets ?? []).map(slimMeet),
+    practiceSchedule: slimPracticeSchedule(schedule?.practiceSchedule),
   }
 }
 
 export async function loadCommitBundleCached(tenant) {
-  const cacheKey = `msd:pubcache:v3:${tenant.slug}`
+  const cacheKey = `msd:pubcache:v4:${tenant.slug}`
   if (isRedisConfigured()) {
     try {
       const raw = await redisCommand('GET', cacheKey)

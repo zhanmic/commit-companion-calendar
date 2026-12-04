@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fetchScheduleData, fetchTeamConfig } from './api/commit'
+import {
+  fetchPracticeSchedule,
+  fetchScheduleData,
+  fetchTeamConfig,
+} from './api/commit'
 import { GroupFilters } from './components/GroupFilters'
 import { MonthSchedule } from './components/MonthSchedule'
 import { SettingsButton } from './components/SettingsButton'
@@ -9,6 +13,11 @@ import { ThemeToggle } from './components/ThemeToggle'
 import { WeekNav } from './components/WeekNav'
 import { WeekSchedule } from './components/WeekSchedule'
 import { expandEvents, expandMeets, expandPractices } from './lib/expand'
+import {
+  expandPracticeSchedules,
+  mergePracticeOccurrences,
+  type PracticeSchedulePayload,
+} from './lib/practiceSchedule'
 import { alwaysShowGroups, groupOrder } from './lib/groups'
 import {
   getMonthModel,
@@ -52,6 +61,8 @@ export function TenantSchedule() {
   )
   const [events, setEvents] = useState<CommitEvent[]>([])
   const [meets, setMeets] = useState<CommitMeet[]>([])
+  const [practiceSchedule, setPracticeSchedule] =
+    useState<PracticeSchedulePayload | null>(null)
   const [timeZone, setTimeZone] = useState(tenant.defaultTimeZone)
   const [settings, setSettings] = useState<ScheduleSettings>(() =>
     getStoredSettings(tenant),
@@ -181,14 +192,26 @@ export function TenantSchedule() {
       try {
         setLoading(true)
         setError(null)
-        const [config, schedule] = await Promise.all([
+        const [config, schedule, practiceScheduleRaw] = await Promise.all([
           fetchTeamConfig(tenant.superTeamId),
           fetchScheduleData(tenant.superTeamId, settings.queryMeets),
+          fetchPracticeSchedule(tenant.superTeamId).catch(() => null),
         ])
         if (cancelled) return
         setTimeZone(config.superTeam?.timezone ?? tenant.defaultTimeZone)
         setEvents(schedule.events ?? [])
         setMeets(settings.queryMeets ? (schedule.meets ?? []) : [])
+        setPracticeSchedule(
+          practiceScheduleRaw
+            ? {
+                locations:
+                  practiceScheduleRaw.locations ??
+                  practiceScheduleRaw.superTeam?.locations ??
+                  [],
+                schedules: practiceScheduleRaw.schedules ?? [],
+              }
+            : null,
+        )
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'Failed to load schedule')
@@ -229,6 +252,17 @@ export function TenantSchedule() {
       range.rangeEnd,
       expandOptions,
     )
+    const schedulePractices = expandPracticeSchedules(
+      practiceSchedule,
+      range.rangeStart,
+      range.rangeEnd,
+      expandOptions,
+    )
+    const mergedPractices = mergePracticeOccurrences(
+      practices,
+      schedulePractices,
+      timeZone,
+    )
 
     const teamEvents = settings.includeTeamEvents
       ? expandEvents(
@@ -243,10 +277,19 @@ export function TenantSchedule() {
       ? expandMeets(meets, range.rangeStart, range.rangeEnd, tenant.parseMeet)
       : []
 
-    return [...practices, ...teamEvents, ...meetOccurrences].sort(
+    return [...mergedPractices, ...teamEvents, ...meetOccurrences].sort(
       (a, b) => a.start.getTime() - b.start.getTime(),
     )
-  }, [events, meets, range, expandOptions, settings, tenant])
+  }, [
+    events,
+    meets,
+    practiceSchedule,
+    range,
+    expandOptions,
+    settings,
+    tenant,
+    timeZone,
+  ])
 
   const practiceOccurrences = useMemo(
     () => rangeOccurrences.filter((o) => o.label === 'practice'),

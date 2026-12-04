@@ -1,7 +1,5 @@
 import { groupIds } from '../tenants.js'
-import { fetchScheduleData, fetchTeamConfig } from './commit.js'
-import { expandEvents, expandMeets } from './expand.js'
-import { getTenantParsers } from './parse.js'
+import { expandScheduleDay, fetchCommitBundle } from './publicQuery.js'
 import {
   formatDateSpan,
   formatOccDay,
@@ -17,44 +15,28 @@ export async function loadScheduleWindow(
   tenant,
   { frequency, now = new Date(), includeMeets = true } = {},
 ) {
-  const parsers = getTenantParsers(tenant)
-  const [config, schedule] = await Promise.all([
-    fetchTeamConfig(tenant.superTeamId),
-    fetchScheduleData(tenant.superTeamId, includeMeets),
-  ])
-  const tz = config.superTeam?.timezone || tenant.defaultTimeZone
+  const bundle = await fetchCommitBundle(tenant, includeMeets)
+  const tz = bundle.timeZone
 
   const range =
     frequency === 'daily' ? getDayRange(now, tz) : getWeekRange(now, tz)
 
-  const expandOpts = {
-    timeZone: tz,
-    practiceNameFormat: tenant.practiceNameFormat,
-    parsePractice: parsers.parsePractice,
-  }
+  const schedule = includeMeets
+    ? bundle.schedule
+    : { ...bundle.schedule, meets: [] }
 
-  const practicesAndEvents = expandEvents(
-    schedule.events ?? [],
-    range.rangeStart,
-    range.rangeEnd,
-    expandOpts,
+  const { parsers, occurrences } = expandScheduleDay(
+    tenant,
+    schedule,
+    tz,
+    range,
   )
-  const meets = includeMeets
-    ? expandMeets(
-        schedule.meets ?? [],
-        range.rangeStart,
-        range.rangeEnd,
-        parsers.parseMeet,
-      )
-    : []
 
   return {
     tz,
     range,
     parsers,
-    occurrences: [...practicesAndEvents, ...meets].sort(
-      (a, b) => a.start.getTime() - b.start.getTime(),
-    ),
+    occurrences,
   }
 }
 

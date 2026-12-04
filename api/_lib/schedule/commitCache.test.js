@@ -91,7 +91,12 @@ function stamp(occurrences) {
 describe('slimSchedule', () => {
   it('drops unused Commit blobs and keeps expansion fields', () => {
     const slim = slimSchedule(FAT_SCHEDULE)
-    assert.deepEqual(Object.keys(slim).sort(), ['events', 'meets'])
+    assert.deepEqual(Object.keys(slim).sort(), [
+      'events',
+      'meets',
+      'practiceSchedule',
+    ])
+    assert.deepEqual(slim.practiceSchedule, { locations: [], schedules: [] })
     assert.equal(slim.events[0].description, 'Lane 1')
     assert.equal(slim.events[0].attachments, undefined)
     assert.equal(slim.events[0].recurring.ignored, undefined)
