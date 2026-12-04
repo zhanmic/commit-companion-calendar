@@ -95,7 +95,8 @@ npm run preview
 | `POST /api/billing/team-session` | Verify team-admin password / `?ta=` token |
 | `POST /api/billing/forgot-password` | Email unlock link to team recovery email |
 | `POST /api/billing/webhook` | Stripe webhook (logs; entitlement deferred) |
-| Commit `website-data-2a` / `2b` | Team config & schedule (per tenant `superTeamId`) |
+| Commit `website-data-2a` / `2b` | Team config & calendar events/meets (per tenant `superTeamId`) |
+| Commit `website-practice-schedule` | Structured weekly practice slots + dated overrides |
 
 ## Public schedule API (voice)
 

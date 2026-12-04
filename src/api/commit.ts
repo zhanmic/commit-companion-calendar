@@ -1,3 +1,4 @@
+import type { PracticeSchedulePayload } from '../lib/practiceSchedule'
 import type { WebsiteData2a, WebsiteData2b } from '../types'
 
 const API_BASE = 'https://utility.commitswimming.com'
@@ -19,5 +20,12 @@ export function fetchTeamConfig(superTeamId: string) {
 export function fetchScheduleData(superTeamId: string, includeMeets = false) {
   return getJson<WebsiteData2b>(
     `/website-data-2b?superTeamId=${encodeURIComponent(superTeamId)}&includeMeets=${includeMeets ? 'true' : 'false'}`,
+  )
+}
+
+/** Structured weekly slots + dated overrides from official Commit calendars. */
+export function fetchPracticeSchedule(superTeamId: string) {
+  return getJson<PracticeSchedulePayload>(
+    `/website-practice-schedule?superTeamId=${encodeURIComponent(superTeamId)}`,
   )
 }

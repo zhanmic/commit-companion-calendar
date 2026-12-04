@@ -2,9 +2,18 @@
  * Public schedule API: resolve team/group/date and format times + locations
  * for voice assistants (Siri Shortcuts, Alexa, ChatGPT).
  */
-import { fetchScheduleData, fetchTeamConfig } from './commit.js'
+import {
+  fetchPracticeSchedule,
+  fetchScheduleData,
+  fetchTeamConfig,
+} from './commit.js'
 import { expandEvents, expandMeets } from './expand.js'
 import { getTenantParsers } from './parse.js'
+import {
+  expandPracticeSchedules,
+  mergePracticeOccurrences,
+  slimPracticeSchedule,
+} from './practiceSchedule.js'
 import {
   formatClock,
   formatDateSpan,
@@ -440,25 +449,52 @@ export function buildSpoken({
 }
 
 export async function fetchCommitBundle(tenant, includeMeets = false) {
-  const [config, schedule] = await Promise.all([
+  const [config, schedule, practiceScheduleRaw] = await Promise.all([
     fetchTeamConfig(tenant.superTeamId),
     fetchScheduleData(tenant.superTeamId, includeMeets),
+    fetchPracticeSchedule(tenant.superTeamId).catch(() => null),
   ])
   const timeZone = config.superTeam?.timezone || tenant.defaultTimeZone
-  return { config, schedule, timeZone }
+  const practiceSchedule = slimPracticeSchedule({
+    locations:
+      practiceScheduleRaw?.superTeam?.locations ??
+      practiceScheduleRaw?.locations ??
+      [],
+    schedules: practiceScheduleRaw?.schedules ?? [],
+  })
+  return {
+    config,
+    schedule: {
+      ...schedule,
+      practiceSchedule,
+    },
+    timeZone,
+  }
 }
 
 export function expandPracticeDay(tenant, schedule, timeZone, range) {
   const parsers = getTenantParsers(tenant)
-  const occurrences = expandEvents(
+  const expandOpts = {
+    timeZone,
+    practiceNameFormat: tenant.practiceNameFormat,
+    parsePractice: parsers.parsePractice,
+  }
+  const fromEvents = expandEvents(
     (schedule.events ?? []).filter((event) => event.label === 'practice'),
     range.rangeStart,
     range.rangeEnd,
-    {
-      timeZone,
-      practiceNameFormat: tenant.practiceNameFormat,
-      parsePractice: parsers.parsePractice,
-    },
+    expandOpts,
+  )
+  const fromSchedules = expandPracticeSchedules(
+    schedule.practiceSchedule,
+    range.rangeStart,
+    range.rangeEnd,
+    expandOpts,
+  )
+  const occurrences = mergePracticeOccurrences(
+    fromEvents,
+    fromSchedules,
+    timeZone,
   )
   return { parsers, occurrences }
 }
@@ -476,13 +512,24 @@ export function expandScheduleDay(tenant, schedule, timeZone, range) {
     range.rangeEnd,
     expandOpts,
   )
+  const fromSchedules = expandPracticeSchedules(
+    schedule.practiceSchedule,
+    range.rangeStart,
+    range.rangeEnd,
+    expandOpts,
+  )
   const meets = expandMeets(
     schedule.meets ?? [],
     range.rangeStart,
     range.rangeEnd,
     parsers.parseMeet,
   )
-  const occurrences = [...fromEvents, ...meets].sort(
+  const merged = mergePracticeOccurrences(
+    fromEvents,
+    fromSchedules,
+    timeZone,
+  )
+  const occurrences = [...merged, ...meets].sort(
     (a, b) => a.start.getTime() - b.start.getTime(),
   )
   return { parsers, occurrences }
