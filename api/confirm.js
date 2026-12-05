@@ -12,6 +12,7 @@ import {
 } from './_lib/http.js'
 import { isRedisConfigured } from './_lib/redis.js'
 import { isResendConfigured } from './_lib/resend.js'
+import { scheduleUrlForSubscription } from './_lib/schedule/digest.js'
 import { sendDigestToSubscription } from './_lib/sendDigest.js'
 import { confirmSubscription } from './_lib/subscribeStore.js'
 import { getTenantBySlug } from './_lib/tenants.js'
@@ -68,7 +69,9 @@ export default async function handler(req, res) {
     }
 
     const tenant = getTenantBySlug(result.subscription.tenantSlug)
-    const path = tenant?.path || '/'
+    const path = tenant
+      ? scheduleUrlForSubscription('', tenant, result.subscription)
+      : '/'
     let welcomeSent = false
 
     // First-time confirm: send today's digest now (best-effort).
