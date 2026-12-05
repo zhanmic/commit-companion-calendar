@@ -58,7 +58,7 @@ export default function App() {
     if (!tenant) return <NotFoundPage path={`/${route.slug}`} />
     return (
       <TenantProvider tenant={tenant}>
-        <TenantSchedule />
+        <TenantSchedule key={tenant.slug} />
       </TenantProvider>
     )
   }

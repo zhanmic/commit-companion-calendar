@@ -6,6 +6,7 @@ import { sendEmail } from './resend.js'
 import {
   filterDigest,
   loadScheduleWindow,
+  scheduleUrlForSubscription,
 } from './schedule/digest.js'
 import { listActiveByFrequency, markSent } from './subscribeStore.js'
 import { getDayRange, getWeekRange } from './schedule/week.js'
@@ -153,7 +154,7 @@ async function deliverOne({ tenant, sub, window, frequency, base, force = false 
   }
 
   const unsubscribeUrl = `${base}/api/unsubscribe?token=${encodeURIComponent(sub.unsubscribeToken)}`
-  const scheduleUrl = `${base}${tenant.path}`
+  const scheduleUrl = scheduleUrlForSubscription(base, tenant, sub)
   const content = digestEmailContent({
     digest,
     tenantName: tenant.displayName,

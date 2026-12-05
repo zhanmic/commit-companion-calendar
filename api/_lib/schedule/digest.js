@@ -142,6 +142,24 @@ function resolveSelectedGroups(tenant, groups) {
   return selected.length ? selected : all
 }
 
+/**
+ * Team page URL with the subscription's groups and event/meet chips.
+ * An empty stored group list means every group (same rule as the digest).
+ * `base` may be empty for a relative link (`/1?groups=…`).
+ */
+export function scheduleUrlForSubscription(base, tenant, subscription) {
+  const origin = String(base || '').replace(/\/$/, '')
+  const path = tenant?.path || '/'
+  const params = new URLSearchParams()
+  const groups = resolveSelectedGroups(tenant, subscription?.groups)
+  if (groups.length) params.set('groups', groups.join(','))
+  const { includeEvents, includeMeets } = resolveKindFlags(subscription)
+  params.set('events', includeEvents ? '1' : '0')
+  params.set('meets', includeMeets ? '1' : '0')
+  const qs = params.toString()
+  return qs ? `${origin}${path}?${qs}` : `${origin}${path}`
+}
+
 function normalizeKind(label) {
   if (label === 'meet') return 'meet'
   if (label === 'event') return 'event'

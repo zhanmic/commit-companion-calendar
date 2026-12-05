@@ -31,6 +31,7 @@ import {
   OPERATOR_ADMIN_EVENT,
   syncOperatorAdminFromUrl,
 } from './lib/admin'
+import { readScheduleLinkPrefs } from './lib/scheduleLink'
 import {
   applyPublicScheduleLocks,
   getStoredSettings,
@@ -46,12 +47,40 @@ import {
 import { LegalFooter } from './legal/LegalPage'
 import { PRODUCT_NAME } from './product'
 import { useTenant } from './tenants/TenantContext'
+import type { TenantConfig } from './tenants/types'
 import type { CommitEvent, CommitMeet } from './types'
 import './App.css'
+
+/** Saved filters, overridden when an email link names groups or event/meet chips. */
+function loadInitialFilters(tenant: TenantConfig) {
+  const stored = getStoredSettings(tenant)
+  const link = readScheduleLinkPrefs(window.location.search, tenant)
+  if (!link) {
+    return {
+      settings: stored,
+      selected: new Set(stored.defaultGroups),
+      showMeets: stored.defaultShowMeets,
+      showEvents: stored.defaultShowEvents,
+    }
+  }
+  const settings: ScheduleSettings = {
+    ...stored,
+    defaultGroups: link.groups ?? stored.defaultGroups,
+    defaultShowEvents: link.showEvents ?? stored.defaultShowEvents,
+    defaultShowMeets: link.showMeets ?? stored.defaultShowMeets,
+  }
+  return {
+    settings,
+    selected: new Set(settings.defaultGroups),
+    showMeets: settings.defaultShowMeets,
+    showEvents: settings.defaultShowEvents,
+  }
+}
 
 /** Week / month schedule UI for the active tenant (e.g. /1). */
 export function TenantSchedule() {
   const tenant = useTenant()
+  const [initialFilters] = useState(() => loadInitialFilters(tenant))
   const [view, setView] = useState<ScheduleView>(
     () => parseScheduleSearch(window.location.search, tenant.defaultTimeZone).view,
   )
@@ -64,18 +93,12 @@ export function TenantSchedule() {
   const [practiceSchedule, setPracticeSchedule] =
     useState<PracticeSchedulePayload | null>(null)
   const [timeZone, setTimeZone] = useState(tenant.defaultTimeZone)
-  const [settings, setSettings] = useState<ScheduleSettings>(() =>
-    getStoredSettings(tenant),
+  const [settings, setSettings] = useState<ScheduleSettings>(
+    initialFilters.settings,
   )
-  const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(getStoredSettings(tenant).defaultGroups),
-  )
-  const [showMeets, setShowMeets] = useState(
-    () => getStoredSettings(tenant).defaultShowMeets,
-  )
-  const [showEvents, setShowEvents] = useState(
-    () => getStoredSettings(tenant).defaultShowEvents,
-  )
+  const [selected, setSelected] = useState<Set<string>>(initialFilters.selected)
+  const [showMeets, setShowMeets] = useState(initialFilters.showMeets)
+  const [showEvents, setShowEvents] = useState(initialFilters.showEvents)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isMobile, setIsMobile] = useState(false)
